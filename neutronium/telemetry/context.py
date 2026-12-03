@@ -10,9 +10,10 @@ CONTEXT_VARS: dict[str, ContextVar[str | None]] = {
     "http_method": ContextVar("http.method", default=None),
     "http_path": ContextVar("http.path", default=None),  # path only, no query string
 }
-request_id_var, user_id_var, client_ip_var, enterprise_id_var = map(
-    CONTEXT_VARS.get, ("request_id", "user_id", "client_ip", "enterprise_id")
-)
+request_id_var = CONTEXT_VARS["request_id"]
+user_id_var = CONTEXT_VARS["user_id"]
+client_ip_var = CONTEXT_VARS["client_ip"]
+enterprise_id_var = CONTEXT_VARS["enterprise_id"]
 
 
 def set_request_context(**values: object) -> None:
