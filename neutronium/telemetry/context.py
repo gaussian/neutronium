@@ -18,6 +18,8 @@ enterprise_id_var = CONTEXT_VARS["enterprise_id"]
 
 def set_request_context(**values: object) -> None:
     """Set request context variables for logging (keywords: CONTEXT_VARS keys)."""
+    if unknown := values.keys() - CONTEXT_VARS.keys():
+        raise TypeError(f"unknown request context: {sorted(unknown)}")
     for key, value in values.items():
         if value is not None:
             CONTEXT_VARS[key].set(str(value))
