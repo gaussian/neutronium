@@ -5,12 +5,7 @@ try:
 except ImportError:
     trace = None  # OpenTelemetry not installed
 
-from neutronium.telemetry.context import (
-    client_ip_var,
-    enterprise_id_var,
-    request_id_var,
-    user_id_var,
-)
+from neutronium.telemetry.context import CONTEXT_VARS
 
 
 def _trace_id_hex(ctx) -> str:
@@ -29,11 +24,9 @@ class ContextFilter(logging.Filter):
     """
 
     def filter(self, record: logging.LogRecord) -> bool:
-        # App context from contextvars
-        record.request_id = request_id_var.get()
-        record.user_id = user_id_var.get()
-        record.client_ip = client_ip_var.get()
-        record.enterprise_id = enterprise_id_var.get()
+        # App context from contextvars; a value passed via `extra` (access log) wins
+        for var in CONTEXT_VARS.values():
+            record.__dict__.setdefault(var.name, var.get())
 
         # OTel / X-Ray context (trace_id, span_id)
         if trace:
